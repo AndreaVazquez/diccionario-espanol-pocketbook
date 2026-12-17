@@ -1,0 +1,15 @@
+# Archivos generados, fuentes descargadas y copias locales
+Espanol_Wikcionario_2026.dic
+*.dic
+*.dic.new
+fuentes/
+anterior/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Archivos exclusivos de las apps complementarias del proyecto padre
+expresiones.tsv
+palabras_cultas.tsv
+gen_diarias.py
+lang_es/

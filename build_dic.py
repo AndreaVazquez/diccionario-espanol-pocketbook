@@ -97,6 +97,44 @@ N_SYN, N_ANT, N_AFIN = 8, 6, 6          # por acepción
 N_XSYN, N_XANT = 8, 5                   # al final de la entrada
 
 SUBSCRIPT = re.compile("[₀-₉⁰-⁹¹²³]+")
+WIKI_NOTE = re.compile(r"\^\(\[[^\]]+\]\)")
+WIKI_JUNK = re.compile(r"\{\{.*\}\}|\[\[|\]\]")
+CIRC_COMMON_FAM = 4000    # raíces muy cotidianas (agua, casa, mano, calor…) que no hace falta glosar
+CIRC_RARE_FAM = 600       # palabras cultas/técnicas que conviene glosar aunque no compartan raíz
+CIRC_SYN_FAM = 2500       # glosas de 1–2 sinónimos sin explicación (Blandir., Abrumar., Contera.)
+PAREN_EXPLAIN = re.compile(r"\([^)]{15,}\)")
+SHORT_SYN_RE = re.compile(r"^[A-ZÁÉÍÓÚÜÑa-záéíóúüñ]+(?:,\s*[a-záéíóúüñ]+){0,2}\.?$")
+BARE_DERIV_RE = re.compile(
+    r"^(?:acción\s+(?:y|o)\s+efecto\s+de|acción\s+de|efecto\s+de|resultado\s+de|"
+    r"cualidad\s+(?:o\s+calidad\s+)?de|calidad\s+(?:o\s+cualidad\s+)?de|condición\s+(?:o\s+carácter\s+)?de|"
+    r"perteneciente\s+o\s+relativo\s+a|relativo\s+a|sinónimo\s+de|variante\s+de|"
+    r"que\s+(?:muestra|manifiesta|causa|produce|tiene|puede|debe|es\s+ocasión|no\s+se\s+puede|no\s+puede))\b",
+    re.I,
+)
+PRON_STUB_RE = re.compile(r"^([^\s.,;:()«»\"]+)\s*\(uso\s+pronominal(?:\s+de\b[^)]*)?\)\s*\.?$", re.I)
+STEM_PREFIXES = ("sobre", "contra", "anti", "des", "pre", "post", "pos", "sub", "in", "im", "ir", "en", "em", "re", "an", "a")
+DERIV_GLOSS_RE = re.compile(
+    r"^(?:(?:dicho|dicha|dícese|aplicado|referido|usado|propio)\s+de\s+[^:,.;]{2,35}[:,]\s*)?"
+    r"(?:acción\s+(?:y|o)\s+efecto\s+de|acción\s+de|efecto\s+de|resultado\s+de|acto\s+de|proceso\s+de|hecho\s+de|"
+    r"cualidad\s+(?:o\s+calidad\s+)?de|calidad\s+(?:o\s+cualidad\s+)?de|condición\s+(?:o\s+carácter\s+)?de|estado\s+de|carácter\s+de|"
+    r"perteneciente\s+o\s+relativo\s+a|relativo\s+a|referente\s+a|propio\s+de|"
+    r"concerniente\s+a|vinculado\s+a|relacionado\s+con|semejante\s+a|parecido\s+a|"
+    r"que\s+(?:no\s+(?:se\s+puede|puede\s+ser|es|tiene|posee|admite|lleva|carece)|"
+    r"muestra|manifiesta|expresa|denota|causa|genera|provoca|produce|ocasiona|implica|"
+    r"tiene|posee|contiene|siente|padece|sufre|inspira|infunde|exhala|despide|irradia|"
+    r"practica|ejerce|hace|realiza|emplea|usa|utiliza|tiende\s+a|propende\s+a|"
+    r"es\s+(?:ocasión|causa|motivo|propio|digno|capaz|susceptible)\s+(?:o\s+\w+\s+)?de|"
+    r"(?:puede|debe|suele|merece)\s+ser)|"
+    r"especialista\s+en|estudio\s+(?:científico\s+)?de|ciencia\s+que\s+estudia|técnica\s+de|"
+    r"partidario\s+de|seguidor\s+de|aficionado\s+a|amante\s+de|propenso\s+a|dado\s+a|"
+    r"lleno\s+de|cargado\s+de|falto\s+de|carente\s+de|privado\s+de|privar\s+de|ausencia\s+de|falta\s+de|carencia\s+de|pérdida\s+de|sin|"
+    r"superlativo\s+de|aumentativo\s+de|diminutivo\s+de|despectivo\s+de|"
+    r"tratar\s+con|obrar\s+con|actuar\s+con|hablar\s+con|mirar\s+con|dar|causar|hacer|poner|"
+    r"de\s+(?:manera|modo|forma)|con|sinónimo\s+de|antónimo\s+de|"
+    r"persona\s+que|individuo\s+que|alguien\s+que|aquel\s+que|el\s+que|la\s+que|lo\s+que|"
+    r"que\s+[a-záéíóúüñ]{4,})\b",
+    re.I,
+)
 
 # «Forma del femenino plural de…», «Tercera persona del…», «Participio de…»: no son definiciones.
 FORM_RE = re.compile(
@@ -147,6 +185,19 @@ IDIOM_POS = ("verbal", "adverbial", "adjetiva", "interjectiva", "conjuntiva", "p
 TOKEN = re.compile(r"[\wáéíóúüñÁÉÍÓÚÜÑ]+")
 PHRASE_CHARS = re.compile(r"^[¡¿]?[\wáéíóúüñÁÉÍÓÚÜÑ][\wáéíóúüñÁÉÍÓÚÜÑ,;' -]*[!?]?$")
 SMALL_WORDS = {"a", "de", "en", "con", "sin", "por", "la", "el", "lo", "los", "las", "un", "una", "y", "o", "se"}
+CIRC_META = STOP | set("""acción efecto resultado acto proceso hecho cualidad calidad condición estado carácter
+perteneciente relativo referente propio propia concerniente relacionado semejante parecido dicho dicha dícese
+persona personas cosa cosas alguien algo individuo hombre mujer animal planta objeto lugar parte conjunto serie
+tipo clase especie género forma modo manera grado nivel falta exceso causa motivo ocasión manifiesta muestra
+expresa denota genera provoca produce ocasiona implica tiene posee contiene siente padece sufre inspira practica
+ejerce hace realiza emplea usa utiliza puede debe suele merece ser estar haber tener hacer dar poner tratar
+obrar actuar hablar decir llevar tomar usar ver privar gran grande pequeño pequeña mucho mucha poco poca buen
+bueno buena mal malo mala nuevo nueva viejo vieja alto alta bajo baja mayor menor mejor peor mismo misma cierto
+cierta varios varias especialista estudio ciencia técnica arte partidario seguidor aficionado lleno cargado falto
+carente sinónimo antónimo variante grafía extensión sentido figurado especial especialmente generalmente
+habitualmente público pública públicamente frecuente frecuentemente propenso digno capaz susceptible vez veces
+tiempo vida mundo tierra agua aire fuego cuerpo mente uso obra trabajo campo sistema grupo número cantidad
+medida valor""".split())
 
 
 VOWELS = set("aeiouáéíóúü")
@@ -254,7 +305,34 @@ def attach(base, clitics):
 
 
 def clean_gloss(g):
-    return SUBSCRIPT.sub("", g or "").strip()
+    return WIKI_NOTE.sub("", WIKI_JUNK.sub("", SUBSCRIPT.sub("", g or ""))).strip()
+
+
+def _stem_match(a, b):
+    shorter = min(len(a), len(b))
+    if shorter < 4:
+        return False
+    cp = 0
+    for ca, cb in zip(a, b):
+        if ca != cb:
+            break
+        cp += 1
+    return cp >= 5 or (cp >= 4 and cp >= shorter - 2)
+
+
+def shares_stem(w1, w2):
+    """True si dos palabras comparten raíz, incluso con prefijo (desdeñoso/desdén, insoslayable/soslayar)."""
+    a, b = fold(w1), fold(w2)
+    if a == b:
+        return False
+    if _stem_match(a, b):
+        return True
+    for p in STEM_PREFIXES:
+        if a.startswith(p) and len(a) - len(p) >= 4 and _stem_match(a[len(p):], b):
+            return True
+        if b.startswith(p) and len(b) - len(p) >= 4 and _stem_match(a, b[len(p):]):
+            return True
+    return False
 
 
 def labels(sense):
@@ -316,6 +394,9 @@ def classify(s):
     m = POINTER_RE.match(g)
     if m:
         return "pointer", (m.group(1), clean_gloss(m.group(2)))
+    mp = PRON_STUB_RE.match(g)
+    if mp:
+        return "pointer", ("Forma pronominal", clean_gloss(mp.group(1)).lower())
     return "real", None
 
 
@@ -1259,12 +1340,106 @@ class Dic:
         xs = [clean_gloss(x) for x in xs if x]
         return list(dict.fromkeys(sorted(xs, key=lambda c: -self.freq.get(c.lower(), 0))))[:n]
 
+    def non_circular_gloss(self, target, source_w, depth=0):
+        """Primera definición real y sustancial de target que no vuelva en círculo a source_w;
+        si solo tiene glosas breves derivativas (calidad de vehemente, acción de consternar), sigue 1 salto más."""
+        fs = fold(source_w)
+        fallback = None
+        for e in self.entries.get(target, ()):
+            for s, (k, _) in zip(e.get("senses", []), e["_cls"]):
+                if k != "real":
+                    continue
+                g = clean_gloss(" — ".join(x.strip() for x in s.get("glosses", []) if x and x.strip()))
+                if not g or len(g) < 4:
+                    continue
+                toks = [t.lower() for t in TOKEN.findall(g)]
+                loops = any(shares_stem(source_w, t) or fold(t) == fs for t in toks)
+                if loops and len(g) < 75:
+                    continue
+                is_stub = (len(g) < 18 and SHORT_SYN_RE.match(g)) or (len(g) <= 65 and BARE_DERIV_RE.match(g))
+                if not is_stub and len(g) >= 14:
+                    if len(g) > 160:
+                        g = g[:160].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+                    if g[-1] not in ".!?…)»\"":
+                        g += "."
+                    return g
+                if fallback is None:
+                    fallback = g
+        if not fallback:
+            return None
+        g = fallback
+        if depth == 0:
+            hop = self.circular_gloss(target, g, {source_w, target}, depth=1)
+            if hop:
+                hw, hg = hop
+                hg_low = (hg[0].lower() + hg[1:]) if len(hg) > 1 and hg[0].isupper() and hg[1].islower() else hg
+                hg_low = hg_low.rstrip(".")
+                if fold(hw) in fold(g) or any(shares_stem(hw, t) for t in TOKEN.findall(g)):
+                    g = f"{g.rstrip('.')} ({hg_low})."
+                else:
+                    g = f"{g.rstrip('.')} ({hw}: {hg_low})."
+        if len(g) > 175:
+            g = g[:175].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+        if g[-1] not in ".!?…)»\"":
+            g += "."
+        return g
+
+    def circular_gloss(self, w, g, seen, depth=0):
+        """Si la definición g de w depende de su raíz o de una palabra poco común (desdeñoso → desdén,
+        insoslayable → soslayar, vituperable → vituperar, basáltico → basalto), devuelve (lema, glosa breve)."""
+        if not g or " " in w or len(w) < 4 or len(g) > 125 or PAREN_EXPLAIN.search(g):
+            return None
+        raw_toks = TOKEN.findall(g)
+        toks = [t for i, t in enumerate(raw_toks) if len(t) >= 4 and (i == 0 or t[0].islower())]
+        if not toks:
+            return None
+        is_deriv = bool(DERIV_GLOSS_RE.match(g))
+        is_short_syn = bool(SHORT_SYN_RE.match(g)) and len(g) <= 45
+        # 1) Misma familia morfológica (desdeñoso → desdén, insoslayable → soslayar, menoscabo → menoscabar)
+        if len(g) <= 65 or is_deriv:
+            explained = len(g) > 75 and ("," in g or ";" in g) and len(re.split(r"[,;]", g, maxsplit=1)[-1]) > 35
+            if not explained:
+                for t in toks:
+                    tl = t.lower()
+                    if tl in CIRC_META:
+                        continue
+                    l = self.lemma_of(tl)
+                    if not l or l == w or l not in self.real or l in seen or " " in l:
+                        continue
+                    if shares_stem(w, l) and self.fam.get(l, 0) < CIRC_COMMON_FAM:
+                        tg = self.non_circular_gloss(l, w, depth=depth)
+                        if tg:
+                            return l, tg
+        # 2) Definición breve derivativa o de 1–2 sinónimos cultos hacia una palabra poco frecuente
+        if is_short_syn or (len(g) <= 65 and is_deriv and len(raw_toks) <= 8):
+            lim = CIRC_SYN_FAM if is_short_syn else CIRC_RARE_FAM
+            cands = []
+            for t in toks:
+                tl = t.lower()
+                if tl in CIRC_META:
+                    continue
+                l = self.lemma_of(tl)
+                if not l or l == w or l not in self.real or l in seen or " " in l or l in CIRC_META:
+                    continue
+                f = self.fam.get(l, 0)
+                if f < lim:
+                    cands.append((f, l))
+            if cands:
+                cands.sort()
+                if is_short_syn or len(cands) == 1 or cands[0][0] < 200:
+                    _, l = cands[0]
+                    tg = self.non_circular_gloss(l, w, depth=depth)
+                    if tg:
+                        return l, tg
+        return None
+
     def article(self, w, full=True, max_senses=None):
         """Ficha de una palabra con todas sus categorías gramaticales."""
         parts = []
         etym = None
         total = 0
-        shown_syn, shown_ant, shown_pos = set(), set(), set()
+        shown_syn, shown_ant, shown_pos, shown_circ = set(), set(), set(), set()
+        max_circ = 3 if full else 2
         has_syn = False
         for e in self.entries.get(w, []):
             ss = [(s, c) for s, c in zip(e.get("senses", []), e["_cls"]) if c[0] in ("real", "pointer")]
@@ -1291,17 +1466,24 @@ class Dic:
                     h += f"{esc(kind[0].upper() + kind[1:])} de <b>{esc(target)}</b>"
                     h += f": {esc(tg)}" if tg else "."
                 else:
-                    h += esc(clean_gloss(" — ".join(g.strip() for g in s.get("glosses", []) if g and g.strip())))
+                    gloss_txt = clean_gloss(" — ".join(g.strip() for g in s.get("glosses", []) if g and g.strip()))
+                    h += esc(gloss_txt)
+                    if len(shown_circ) < max_circ:
+                        cg = self.circular_gloss(w, gloss_txt, shown_circ)
+                        if cg:
+                            shown_circ.add(cg[0])
+                            h += f"<br/>&nbsp;&nbsp;→ <i>{esc(cg[0])}:</i> {esc(cg[1])}"
                 if full:
                     exs = s.get("examples", [])
                     if exs and exs[0].get("text"):
-                        t = exs[0]["text"].strip().strip("«»\"“” ")
+                        t = clean_gloss(exs[0]["text"]).strip("«»\"“” ")
                         if len(t) > 320:
                             t = t[:320].rsplit(" ", 1)[0] + "…"
-                        h += "<br/>&nbsp;&nbsp;<i>«" + esc(t) + "»</i>"
-                        ref = short_ref(exs[0].get("ref", ""))
-                        if ref:
-                            h += " — " + esc(ref)
+                        if t:
+                            h += "<br/>&nbsp;&nbsp;<i>«" + esc(t) + "»</i>"
+                            ref = short_ref(clean_gloss(exs[0].get("ref", "")))
+                            if ref:
+                                h += " — " + esc(ref)
                 idx = s.get("sense_index", "")
                 sy = self.sort_rel(syn.get(idx, []) + [x.get("word") for x in s.get("synonyms", []) or []],
                                    N_SYN if full else 5)
@@ -1334,7 +1516,7 @@ class Dic:
             parts.append("<br/>".join(lines))
             if full:
                 if not etym and e.get("etymology_texts"):
-                    etym = e["etymology_texts"][0].strip()
+                    etym = clean_gloss(e["etymology_texts"][0])
             if max_senses and total >= max_senses:
                 break
         if not parts:

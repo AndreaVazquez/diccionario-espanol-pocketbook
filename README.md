@@ -2,16 +2,17 @@
 
 Diccionario monolingüe de español en formato nativo de **PocketBook** (`Espanol_Wikcionario_2026.dic`), diseñado para sustituir al Wikcionario de fábrica del lector.
 
-- **2.188.251 entradas** (133.193 lemas, 979.679 formas flexionadas, más de 1,1 millones de derivadas y verbos con pronombres enclíticos).
+- **2.187.542 entradas** (131.447 lemas, 5.199 remisiones resueltas, 979.627 formas flexionadas y más de 1,1 millones de derivadas y verbos con pronombres enclíticos).
 - **100 % en español** (0 definiciones en inglés, 0 fichas vacías).
+- **Sin definiciones circulares:** más de medio millón de entradas derivadas (*desdeñosa* → «Que manifiesta desdén», *ignominioso*, *estrepitoso*, *vituperable*, *basáltico*, *insoslayable*…) incluyen justo debajo la definición breve de la palabra raíz (con salto doble si hace falta).
 - **28.615 locuciones, expresiones y refranes** indexados tanto por frase completa como en cada palabra clave.
-- **Sinónimos, antónimos, palabras afines, ejemplos y etimologías** en un archivo compacto de **50,6 MB**.
+- **Sinónimos, antónimos, palabras afines, ejemplos y etimologías** en un archivo compacto de **52,0 MB**.
 
 ## Descarga directa
 
 Descarga el archivo listo para usar desde la última publicación en Releases:
 
-👉 **[Descargar `Espanol_Wikcionario_2026.dic` (50,6 MB)](https://github.com/AndreaVazquez/diccionario-espanol-pocketbook/releases/latest/download/Espanol_Wikcionario_2026.dic)**
+👉 **[Descargar `Espanol_Wikcionario_2026.dic` (52,0 MB)](https://github.com/AndreaVazquez/diccionario-espanol-pocketbook/releases/latest/download/Espanol_Wikcionario_2026.dic)**
 
 (O visita la página de [Releases](https://github.com/AndreaVazquez/diccionario-espanol-pocketbook/releases) para ver las notas de la versión.)
 
@@ -28,7 +29,8 @@ Funciona en lectores PocketBook (Verse, Era, InkPad, Touch Lux, etc.):
 ## Qué mejora respecto al diccionario de fábrica
 
 - **Sin definiciones inútiles de flexión:** nunca muestra «forma del femenino plural de…», «tercera persona del…», «participio de…» ni tablas rotas. Tocar *vilipendiada*, *zafios* o *menoscababa* muestra directamente la definición de *vilipendiar*, *zafio* y *menoscabar*.
-- **Remisiones resueltas:** «Variante / grafía / forma pronominal de X» (*remplazado* → *remplazar*, variante de *reemplazar*) muestra directamente el significado de X.
+- **Sin callejones circulares:** cuando una definición remite a su raíz o a un sinónimo culto (*desdeñoso* → «Que manifiesta desdén», *vituperable* → «Que puede o debe ser vituperado», *insoslayable* → «Que no se puede soslayar», *basáltico* → «Perteneciente o relativo al basalto»), muestra justo debajo la definición breve de esa raíz (siguiendo hasta dos saltos si la raíz también era derivativa, y sin saturar palabras cotidianas como *agua* o *casa*).
+- **Remisiones y verbos pronominales resueltos:** «Variante / grafía / forma pronominal de X» (*remplazado* → *remplazar*, variante de *reemplazar*; *desasosegarse* → *desasosegar*) muestra directamente el significado de X.
 - **Orden inteligente por uso:** cuando una palabra es lema y forma a la vez (*casas*, *tristes*, *desdén*, *clavo*), aparece primero el significado más usado.
 - **Tildes y eñe:** las palabras que el buscador del lector agrupa bajo la misma clave (*más*/*mas*, *año*/*ano*) comparten ficha bien separada.
 - **Páginas vacías del Wikcionario completadas al 100 %:** miles de palabras cotidianas y cultas que en el Wikcionario español se quedaron sin definición al borrarse textos antiguos (*sonreír*, *retroceder*, *casualidad*, *divorciar*, *arramplar*, *malmeter*, *cromatografía*…) llevan ahora definición completa en español, con etiquetas de uso y ejemplos.
@@ -38,6 +40,14 @@ Funciona en lectores PocketBook (Verse, Era, InkPad, Touch Lux, etc.):
 - **Derivadas y verbos con enclíticos:** cubre adverbios en `-mente` (mostrando también el adjetivo base: *abyectamente* → *abyecto*, *ineluctablemente* → *ineluctable*), verbos con pronombres pegados —incluidas formas literarias clásicas— (*menoscabándolo*, *decírselo*, *siéntate*, *díjole*, *volviose*, *hallábase*), superlativos (*guapísima*), diminutivos (*hermanita*, *pececito* → *pez*), aumentativos/despectivos (*bocaza*, *escritorzuelo*, *empleaducho*), adjetivos en `-nte` (*deprimente* → *deprimir*) y prefijos productivos (*autosabotaje*, *sobrecompensar*).
 
 ## Ejemplos reales de consulta
+
+```text
+desdeñosa → desdeñoso
+desdeñoso · adjetivo
+1. Que manifiesta desdén.
+  → desdén: Frialdad u hostilidad en el trato que reflejan la poca estima que se tiene por alguien.
+Sinónimos: displicente
+```
 
 ```text
 vilipendiada → vilipendiar
